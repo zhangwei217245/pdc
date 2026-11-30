@@ -31,6 +31,9 @@ int main(int argc, char **argv)
     check = malloc(n);
     if (!check)
         goto cleanup;
+    /* A no-op or partial read must fail even if the API reports success. */
+    for (size_t i = 0; i < n; ++i)
+        check[i] = (unsigned char)~input[i];
 
 #ifdef ENABLE_MPI
     if (MPI_Init(&argc, &argv) != MPI_SUCCESS)
