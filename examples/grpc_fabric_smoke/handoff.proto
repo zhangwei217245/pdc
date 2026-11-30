@@ -1,0 +1,16 @@
+syntax = "proto3";
+package pdc.experimental.v1;
+
+service Handoff {
+  rpc Put(Object) returns (Receipt);
+}
+
+message Object {
+  string codec = 1;
+  string object_id = 2;
+  bytes data = 3;
+}
+
+message Receipt {
+  bytes sha256 = 1;
+}
