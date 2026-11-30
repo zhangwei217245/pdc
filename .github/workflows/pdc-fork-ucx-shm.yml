@@ -1,0 +1,81 @@
+name: PDC fork UCX shared-memory RPC
+on:
+  push:
+    branches: ['research/grpc-fabric-handoff']
+    paths:
+      - '.github/workflows/pdc-fork-ucx-shm.yml'
+      - 'examples/grpc_fabric_smoke/ucx-relay.c'
+      - 'examples/grpc_fabric_smoke/verify-ucx.py'
+      - 'examples/grpc_fabric_smoke/run-smoke.sh'
+      - 'examples/grpc_fabric_smoke/smoke.mjs'
+      - 'examples/grpc_fabric_smoke/handoff.mjs'
+      - 'examples/grpc_fabric_smoke/codec-command.mjs'
+      - 'examples/grpc_fabric_smoke/Makefile'
+      - 'examples/grpc_fabric_smoke/run-pdc-smoke.sh'
+      - 'examples/grpc_fabric_smoke/pdc-store.c'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == 'zhangwei217245/pdc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install local UCX headers and libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libucx-dev
+      - name: Build relay and test two-process UCX paths (no TCP fallback)
+        working-directory: examples/grpc_fabric_smoke
+        run: |
+          pkg-config --modversion ucx
+          make ucx-relay
+          bash run-smoke.sh memory
+          python3 verify-ucx.py
+
+  pdc:
+    if: github.repository == 'zhangwei217245/pdc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: mercury-hpc/mercury
+          ref: fa828757526e3ae920a3c77775bbb8fca2fa361b # v2.2.0
+          path: _deps/mercury
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install OFI and UCX headers and PDC dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfabric-dev libucx-dev uuid-dev libhdf5-dev
+      - name: Build single-rank PDC and adapters
+        run: |
+          mc="$RUNNER_TEMP/mc"
+          prefix="$RUNNER_TEMP/pdc"
+          cmake -S _deps/mercury -B "$RUNNER_TEMP/build-mc" -DCMAKE_INSTALL_PREFIX="$mc" -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DNA_USE_OFI=ON -DNA_USE_SM=OFF -DMERCURY_USE_CHECKSUMS=OFF
+          cmake --build "$RUNNER_TEMP/build-mc" -j2
+          cmake --install "$RUNNER_TEMP/build-mc"
+          MERCURY_DIR="$mc" cmake -S . -B "$RUNNER_TEMP/build-pdc" -DCMAKE_INSTALL_PREFIX="$prefix" -DPDC_ENABLE_MPI=OFF -DBUILD_SHARED_LIBS=ON -DPDC_SERVER_CACHE=OFF
+          cmake --build "$RUNNER_TEMP/build-pdc" -j2
+          cmake --install "$RUNNER_TEMP/build-pdc"
+          cd examples/grpc_fabric_smoke
+          make ucx-relay pdc-store PDC_CFLAGS="-I$prefix/include -I$mc/include" PDC_LIBS="-L$prefix/lib -L$mc/lib -Wl,-rpath-link,$mc/lib -lpdc"
+      - name: Serial PDC storage control (loopback Mercury OFI+TCP)
+        working-directory: examples/grpc_fabric_smoke
+        run: LD_LIBRARY_PATH="$RUNNER_TEMP/mc/lib" PDC_PREFIX="$RUNNER_TEMP/pdc" bash run-pdc-smoke.sh memory
+      - name: UCX shared-memory gRPC to PDC storage (loopback Mercury OFI+TCP)
+        working-directory: examples/grpc_fabric_smoke
+        run: UCX_LOG_LEVEL=info UCX_PROTO_INFO=y LD_LIBRARY_PATH="$RUNNER_TEMP/mc/lib" PDC_PREFIX="$RUNNER_TEMP/pdc" bash run-pdc-smoke.sh ucx

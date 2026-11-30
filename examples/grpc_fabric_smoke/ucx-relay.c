@@ -84,6 +84,41 @@ static void exchange_address(const char *directory, int side)
     check(ucp_ep_create(worker, &params, &endpoint), "ucp_ep_create");
 }
 
+/* Query after an actual receive, once wireup selected lanes. Never infer the
+ * data path just from the UCX_TLS setting. Keep stdout binary-only. */
+static void report_lanes(unsigned side)
+{
+    ucp_transport_entry_t entries[64] = {0};
+    const unsigned capacity = sizeof(entries) / sizeof(entries[0]);
+    ucp_ep_attr_t attr = {
+        .field_mask = UCP_EP_ATTR_FIELD_TRANSPORTS,
+        .transports = {
+            .entries = entries, .num_entries = capacity, .entry_size = sizeof(entries[0])
+        }
+    };
+    check(ucp_ep_query(endpoint, &attr), "ucp_ep_query transports");
+    bool shared = false;
+    if (attr.transports.num_entries > capacity) {
+        fprintf(stderr, "too many UCX lanes to verify\n");
+        exit(1);
+    }
+    for (unsigned i = 0; i < attr.transports.num_entries; ++i) {
+        const char *name = entries[i].transport_name;
+        if (name && (!strcmp(name, "sysv") || !strcmp(name, "posix"))) {
+            shared = true;
+        } else if (!name || strcmp(name, "self")) {
+            fprintf(stderr, "unexpected UCX transport: %s\n", name ? name : "(null)");
+            exit(1);
+        }
+        fprintf(stderr, "UCX_ENDPOINT side=%u pid=%ld transport=%s device=%s\n",
+                side, (long)getpid(), name, entries[i].device_name ? entries[i].device_name : "(unknown)");
+    }
+    if (!shared) {
+        fprintf(stderr, "no shared-memory lane on the UCX endpoint\n");
+        exit(1);
+    }
+}
+
 static unsigned received_length;
 static bool rx_done;
 
@@ -142,7 +177,7 @@ int main(int argc, char **argv)
     unsigned char input[frame_size], output[frame_size];
     ucs_status_ptr_t request_tx = NULL, request_rx = NULL;
     ucp_tag_t send_tag = 1, receive_tag = 1;
-    bool sent_eof = false, got_eof = false, stdout_closed = false;
+    bool sent_eof = false, got_eof = false, stdout_closed = false, lanes_reported = false;
     size_t out_len = 0, out_pos = 0;
     while (!(sent_eof && !request_tx && got_eof && out_pos == out_len)) {
         bool progressed = ucp_worker_progress(worker);
@@ -163,6 +198,10 @@ int main(int argc, char **argv)
                 (output[0] == 1 && received_length != 1)) {
                 fprintf(stderr, "invalid relay frame\n");
                 return 1;
+            }
+            if (!lanes_reported) {
+                report_lanes(argv[3][0] == '1');
+                lanes_reported = true;
             }
             got_eof = output[0] == 1;
             out_pos = 1;
