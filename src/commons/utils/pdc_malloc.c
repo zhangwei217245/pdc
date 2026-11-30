@@ -25,7 +25,15 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "pdc_malloc.h"
-#include "pdc_private.h"
+#include "pdc_timing.h"
+
+// see comment in pdc_stack_ops.c
+#ifdef ENABLE_PROFILING
+#undef FUNC_ENTER
+#undef FUNC_LEAVE
+#define FUNC_ENTER(x)
+#define FUNC_LEAVE(x) return (x)
+#endif
 
 #ifdef HAVE_MALLOC_USABLE_SIZE
 #include <malloc.h>
@@ -38,16 +46,16 @@ size_t PDC_mem_usage_g;
 void *
 PDC_malloc(size_t size)
 {
-    void *ret_value;
-
     FUNC_ENTER(NULL);
+
+    void *ret_value;
 
     assert(size);
 
-    if (size)
-        ret_value = malloc(size);
-    else
-        ret_value = NULL;
+    if (size == 0 || size > (size_t)1 << 40) /* 1TB sanity cap */
+        FUNC_LEAVE(NULL);
+
+    ret_value = malloc(size);
 
     if (ret_value)
         PDC_mem_usage_g += size;
@@ -58,26 +66,29 @@ PDC_malloc(size_t size)
 void *
 PDC_malloc_addsize(size_t size, size_t *mem_usage_ptr)
 {
+    FUNC_ENTER(NULL);
+
     void *ret_value = PDC_malloc(size);
     if (ret_value && mem_usage_ptr)
         *mem_usage_ptr += size;
-    return ret_value;
+
+    FUNC_LEAVE(ret_value);
 }
 
 void *
 PDC_calloc(size_t count, size_t size)
 {
-    void *ret_value;
-
     FUNC_ENTER(NULL);
+
+    void *ret_value;
 
     assert(count);
     assert(size);
 
-    if (count && size)
-        ret_value = calloc(count, size);
-    else
-        ret_value = NULL;
+    if (count == 0 || size == 0 || count > (size_t)1 << 32 || size > (size_t)1 << 40)
+        FUNC_LEAVE(NULL);
+
+    ret_value = calloc(count, size);
 
     if (ret_value)
         PDC_mem_usage_g += size;
@@ -88,18 +99,21 @@ PDC_calloc(size_t count, size_t size)
 void *
 PDC_calloc_addsize(size_t count, size_t size, size_t *mem_usage_ptr)
 {
+    FUNC_ENTER(NULL);
+
     void *ret_value = PDC_calloc(count, size);
     if (ret_value && mem_usage_ptr)
         *mem_usage_ptr += size;
-    return ret_value;
+
+    FUNC_LEAVE(ret_value);
 }
 
 void *
 PDC_realloc_knowing_oldsize(void *ptr, size_t size, size_t old_size)
 {
-    void *ret_value;
-
     FUNC_ENTER(NULL);
+
+    void *ret_value;
 
     assert(size);
     size_t _old_size = old_size;
@@ -121,16 +135,20 @@ PDC_realloc_knowing_oldsize(void *ptr, size_t size, size_t old_size)
 void *
 PDC_realloc(void *ptr, size_t size)
 {
+    FUNC_ENTER(NULL);
+
     size_t _old_size = 0;
 #ifdef HAVE_MALLOC_USABLE_SIZE
     _old_size = malloc_usable_size(ptr);
 #endif
-    return PDC_realloc_knowing_oldsize(ptr, size, _old_size);
+    FUNC_LEAVE(PDC_realloc_knowing_oldsize(ptr, size, _old_size));
 }
 
 void *
 PDC_realloc_addsize_knowing_oldsize(void *ptr, size_t size, size_t old_size, size_t *mem_usage_ptr)
 {
+    FUNC_ENTER(NULL);
+
     size_t _old_size = old_size;
     void * ret_value = PDC_realloc_knowing_oldsize(ptr, size, _old_size);
     if (ret_value && mem_usage_ptr) {
@@ -139,33 +157,35 @@ PDC_realloc_addsize_knowing_oldsize(void *ptr, size_t size, size_t old_size, siz
             *mem_usage_ptr -= _old_size;
         }
     }
-    return ret_value;
+
+    FUNC_LEAVE(ret_value);
 }
 
 void *
 PDC_realloc_addsize(void *ptr, size_t size, size_t *mem_usage_ptr)
 {
+    FUNC_ENTER(NULL);
+
     size_t _old_size = 0;
 #ifdef HAVE_MALLOC_USABLE_SIZE
     _old_size = malloc_usable_size(ptr);
 #endif
-    return PDC_realloc_addsize_knowing_oldsize(ptr, size, _old_size, mem_usage_ptr);
+
+    FUNC_LEAVE(PDC_realloc_addsize_knowing_oldsize(ptr, size, _old_size, mem_usage_ptr));
 }
 
 void *
 PDC_free_knowing_old_size(void *mem, size_t old_size)
 {
-    size_t _old_size = old_size;
-
-    void *ret_value = NULL;
-
     FUNC_ENTER(NULL);
+
+    size_t _old_size = old_size;
+    void * ret_value = NULL;
 
     if (mem) {
         free(mem);
-        if (_old_size) {
+        if (_old_size)
             PDC_mem_usage_g -= _old_size;
-        }
     }
 
     FUNC_LEAVE(ret_value);
@@ -174,21 +194,29 @@ PDC_free_knowing_old_size(void *mem, size_t old_size)
 void *
 PDC_free(void *mem)
 {
+    FUNC_ENTER(NULL);
+
     size_t _old_size = 0;
 #ifdef HAVE_MALLOC_USABLE_SIZE
     _old_size = malloc_usable_size(mem);
 #endif
-    return PDC_free_knowing_old_size(mem, _old_size);
+
+    FUNC_LEAVE(PDC_free_knowing_old_size(mem, _old_size));
 }
 
 void
 PDC_free_void(void *mem)
 {
+    FUNC_ENTER(NULL);
+
     PDC_free(mem);
+
+    FUNC_LEAVE_VOID();
 }
 
 size_t
 PDC_get_global_mem_usage()
 {
-    return PDC_mem_usage_g;
+    FUNC_ENTER(NULL);
+    FUNC_LEAVE(PDC_mem_usage_g);
 }

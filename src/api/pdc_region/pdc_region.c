@@ -39,7 +39,9 @@
 #include "pdc_transforms_pkg.h"
 #include "pdc_client_connect.h"
 #include "pdc_analysis_pkg.h"
+#ifdef ENABLE_MPI
 #include <mpi.h>
+#endif
 
 static perr_t pdc_region_close(struct pdc_region_info *op);
 static perr_t pdc_transfer_request_close();
@@ -47,42 +49,38 @@ static perr_t pdc_transfer_request_close();
 perr_t
 PDC_region_init()
 {
-    perr_t ret_value = SUCCEED;
-
     FUNC_ENTER(NULL);
 
+    perr_t ret_value = SUCCEED;
     /* Initialize the atom group for the region IDs */
     if (PDC_register_type(PDC_REGION, (PDC_free_t)pdc_region_close) < 0)
-        PGOTO_ERROR(FAIL, "unable to initialize region interface");
+        PGOTO_ERROR(FAIL, "Unable to initialize region interface");
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
 perr_t
 PDC_transfer_request_init()
 {
-    perr_t ret_value = SUCCEED;
-
     FUNC_ENTER(NULL);
 
+    perr_t ret_value = SUCCEED;
     /* Initialize the atom group for the region IDs */
     if (PDC_register_type(PDC_TRANSFER_REQUEST, (PDC_free_t)pdc_transfer_request_close) < 0)
-        PGOTO_ERROR(FAIL, "unable to initialize region interface");
+        PGOTO_ERROR(FAIL, "Unable to initialize region interface");
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
 perr_t
 PDC_region_list_null()
 {
+    FUNC_ENTER(NULL);
+
     perr_t ret_value = SUCCEED;
     int    nelemts;
-
-    FUNC_ENTER(NULL);
 
     // list is not empty
     nelemts = PDC_id_list_null(PDC_REGION);
@@ -92,19 +90,19 @@ PDC_region_list_null()
     }
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
 perr_t
 pdc_region_close(struct pdc_region_info *op)
 {
-    perr_t ret_value = SUCCEED;
-
     FUNC_ENTER(NULL);
 
-    free(op->size);
-    free(op->offset);
+    perr_t ret_value = SUCCEED;
+
+    op->size   = (uint64_t *)PDC_free(op->size);
+    op->offset = (uint64_t *)PDC_free(op->offset);
+
     if (op->obj != NULL)
         op->obj = (struct _pdc_obj_info *)(intptr_t)PDC_free(op->obj);
     op = (struct pdc_region_info *)(intptr_t)PDC_free(op);
@@ -115,9 +113,9 @@ pdc_region_close(struct pdc_region_info *op)
 perr_t
 pdc_transfer_request_close()
 {
-    perr_t ret_value = SUCCEED;
-
     FUNC_ENTER(NULL);
+
+    perr_t ret_value = SUCCEED;
 
     FUNC_LEAVE(ret_value);
 }
@@ -125,72 +123,48 @@ pdc_transfer_request_close()
 perr_t
 PDCregion_close(pdcid_t region_id)
 {
-    perr_t ret_value = SUCCEED;
-
     FUNC_ENTER(NULL);
+
+    perr_t ret_value = SUCCEED;
 
     /* When the reference count reaches zero the resources are freed */
     if (PDC_dec_ref(region_id) < 0)
-        PGOTO_ERROR(FAIL, "object: problem of freeing id");
+        PGOTO_ERROR(FAIL, "Object: problem of freeing id");
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
 perr_t
 PDC_region_end()
 {
+    FUNC_ENTER(NULL);
+
     perr_t ret_value = SUCCEED;
-
-    FUNC_ENTER(NULL);
-
     if (PDC_destroy_type(PDC_REGION) < 0)
-        PGOTO_ERROR(FAIL, "unable to destroy region interface");
+        PGOTO_ERROR(FAIL, "Failed to destroy region interface");
+
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
-
-/*
-static pdc_transfer_status_t check_local_transfer_request(struct _pdc_obj_info *p, pdcid_t
-transfer_request_id) { pdc_transfer_status_t ret_value; struct pdc_local_transfer_request *temp;
-
-    FUNC_ENTER(NULL);
-
-    ret_value = PDC_TRANSFER_STATUS_NOT_FOUND;
-
-    temp = p->local_transfer_request_head;
-
-    while ( temp != NULL ) {
-        if (temp->local_id == transfer_request_id) {
-            ret_value = PDC_TRANSFER_STATUS_PENDING;
-        }
-        temp = temp->next;
-    }
-done:
-    fflush(stdout);
-    FUNC_LEAVE(ret_value);
-}
-*/
 
 pdcid_t
 PDCregion_create(psize_t ndims, uint64_t *offset, uint64_t *size)
 {
+    FUNC_ENTER(NULL);
+
     pdcid_t                 ret_value = 0;
     struct pdc_region_info *p         = NULL;
     pdcid_t                 new_id;
     size_t                  i = 0;
-
-    FUNC_ENTER(NULL);
 
     p = (struct pdc_region_info *)PDC_malloc(sizeof(struct pdc_region_info));
     if (!p)
         PGOTO_ERROR(ret_value, "PDC region memory allocation failed");
     p->ndim     = ndims;
     p->obj      = NULL;
-    p->offset   = (uint64_t *)malloc(ndims * sizeof(uint64_t));
-    p->size     = (uint64_t *)malloc(ndims * sizeof(uint64_t));
+    p->offset   = (uint64_t *)PDC_malloc(ndims * sizeof(uint64_t));
+    p->size     = (uint64_t *)PDC_malloc(ndims * sizeof(uint64_t));
     p->mapping  = 0;
     p->local_id = 0;
     for (i = 0; i < ndims; i++) {
@@ -202,7 +176,6 @@ PDCregion_create(psize_t ndims, uint64_t *offset, uint64_t *size)
     ret_value   = new_id;
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
@@ -210,6 +183,8 @@ perr_t
 PDCbuf_obj_map(void *buf, pdc_var_type_t local_type, pdcid_t local_reg, pdcid_t remote_obj,
                pdcid_t remote_reg)
 {
+    FUNC_ENTER(NULL);
+
     pdcid_t               ret_value = SUCCEED;
     size_t                i;
     struct _pdc_id_info * objinfo2;
@@ -220,26 +195,24 @@ PDCbuf_obj_map(void *buf, pdc_var_type_t local_type, pdcid_t local_reg, pdcid_t 
     struct _pdc_id_info *   reginfo1, *reginfo2;
     struct pdc_region_info *reg1, *reg2;
 
-    FUNC_ENTER(NULL);
+    if ((reginfo1 = PDC_find_id(local_reg)) == NULL)
+        PGOTO_ERROR(FAIL, "Failed to find PDC ID: %d", local_reg);
+    reg1 = (struct pdc_region_info *)(reginfo1->obj_ptr);
 
-    reginfo1 = PDC_find_id(local_reg);
-    reg1     = (struct pdc_region_info *)(reginfo1->obj_ptr);
-
-    objinfo2 = PDC_find_id(remote_obj);
-    if (objinfo2 == NULL)
-
-        PGOTO_ERROR(FAIL, "cannot locate remote object ID");
+    if ((objinfo2 = PDC_find_id(remote_obj)) == NULL)
+        PGOTO_ERROR(FAIL, "Failed to find PDC ID: %d", remote_obj);
     obj2           = (struct _pdc_obj_info *)(objinfo2->obj_ptr);
     remote_meta_id = obj2->obj_info_pub->meta_id;
     remote_type    = obj2->obj_pt->obj_prop_pub->type;
 
-    reginfo2 = PDC_find_id(remote_reg);
-    reg2     = (struct pdc_region_info *)(reginfo2->obj_ptr);
+    if ((reginfo2 = PDC_find_id(remote_reg)) == NULL)
+        PGOTO_ERROR(0, "Failed to find PDC ID: %d", remote_reg);
+    reg2 = (struct pdc_region_info *)(reginfo2->obj_ptr);
     if (obj2->obj_pt->obj_prop_pub->ndim != reg2->ndim)
-        PGOTO_ERROR(FAIL, "remote object dimension and region dimension does not match");
+        PGOTO_ERROR(FAIL, "Remote object dimension and region dimension does not match");
     for (i = 0; i < reg2->ndim; i++)
         if ((obj2->obj_pt->obj_prop_pub->dims)[i] < (reg2->size)[i])
-            PGOTO_ERROR(FAIL, "remote object region size error");
+            PGOTO_ERROR(FAIL, "Remote object region size error");
 
     ret_value = PDC_Client_buf_map(local_reg, remote_meta_id, reg1->ndim, reg1->size, reg1->offset,
                                    local_type, buf, remote_type, reg1, reg2, obj2);
@@ -256,51 +229,46 @@ PDCbuf_obj_map(void *buf, pdc_var_type_t local_type, pdcid_t local_reg, pdcid_t 
     }
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
 struct pdc_region_info *
 PDCregion_get_info(pdcid_t reg_id)
 {
+    FUNC_ENTER(NULL);
+
     struct pdc_region_info *ret_value = NULL;
     struct pdc_region_info *info      = NULL;
     struct _pdc_id_info *   region;
 
-    FUNC_ENTER(NULL);
-
-    region = PDC_find_id(reg_id);
-    if (region == NULL)
-        PGOTO_ERROR(NULL, "cannot locate region");
+    if ((region = PDC_find_id(reg_id)) == NULL)
+        PGOTO_ERROR(NULL, "Failed to find PDC ID: %d", reg_id);
 
     info      = (struct pdc_region_info *)(region->obj_ptr);
     ret_value = info;
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
 perr_t
 PDCbuf_obj_unmap(pdcid_t remote_obj_id, pdcid_t remote_reg_id)
 {
+    FUNC_ENTER(NULL);
+
     perr_t                  ret_value = SUCCEED;
     struct _pdc_id_info *   info1;
     struct _pdc_obj_info *  object1;
     struct pdc_region_info *reginfo;
     pdc_var_type_t          data_type;
 
-    FUNC_ENTER(NULL);
-
-    info1 = PDC_find_id(remote_obj_id);
-    if (info1 == NULL)
-        PGOTO_ERROR(FAIL, "cannot locate object ID");
+    if ((info1 = PDC_find_id(remote_obj_id)) == NULL)
+        PGOTO_ERROR(FAIL, "Failed to find PDC ID: %d", remote_obj_id);
     object1   = (struct _pdc_obj_info *)(info1->obj_ptr);
     data_type = object1->obj_pt->obj_prop_pub->type;
 
-    info1 = PDC_find_id(remote_reg_id);
-    if (info1 == NULL)
-        PGOTO_ERROR(FAIL, "cannot locate region ID");
+    if ((info1 = PDC_find_id(remote_obj_id)) == NULL)
+        PGOTO_ERROR(FAIL, "Failed to find PDC ID: %d", remote_obj_id);
     reginfo = (struct pdc_region_info *)(info1->obj_ptr);
 
     ret_value =
@@ -312,13 +280,14 @@ PDCbuf_obj_unmap(pdcid_t remote_obj_id, pdcid_t remote_reg_id)
     }
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
 perr_t
 PDCreg_obtain_lock(pdcid_t obj_id, pdcid_t reg_id, pdc_access_t access_type, pdc_lock_mode_t lock_mode)
 {
+    FUNC_ENTER(NULL);
+
     perr_t                  ret_value = SUCCEED;
     struct _pdc_obj_info *  object_info;
     struct pdc_region_info *region_info;
@@ -326,11 +295,8 @@ PDCreg_obtain_lock(pdcid_t obj_id, pdcid_t reg_id, pdc_access_t access_type, pdc
     pbool_t                 obtained;
     struct _pdc_id_info *   info1;
 
-    FUNC_ENTER(NULL);
-
-    info1 = PDC_find_id(obj_id);
-    if (info1 == NULL)
-        PGOTO_ERROR(FAIL, "cannot locate object ID");
+    if ((info1 = PDC_find_id(obj_id)) == NULL)
+        PGOTO_ERROR(FAIL, "Failed to find PDC ID: %d", obj_id);
     object_info = (struct _pdc_obj_info *)(info1->obj_ptr);
     // object_info = PDC_obj_get_info(obj_id);
     data_type   = object_info->obj_pt->obj_prop_pub->type;
@@ -346,6 +312,8 @@ done:
 perr_t
 PDCreg_release_lock(pdcid_t obj_id, pdcid_t reg_id, pdc_access_t access_type)
 {
+    FUNC_ENTER(NULL);
+
     perr_t                  ret_value = SUCCEED;
     pbool_t                 released;
     struct _pdc_obj_info *  object_info;
@@ -353,11 +321,8 @@ PDCreg_release_lock(pdcid_t obj_id, pdcid_t reg_id, pdc_access_t access_type)
     pdc_var_type_t          data_type;
     struct _pdc_id_info *   info1;
 
-    FUNC_ENTER(NULL);
-
-    info1 = PDC_find_id(obj_id);
-    if (info1 == NULL)
-        PGOTO_ERROR(FAIL, "cannot locate object ID");
+    if ((info1 = PDC_find_id(obj_id)) == NULL)
+        PGOTO_ERROR(FAIL, "Failed to find PDC ID: %d", obj_id);
     object_info = (struct _pdc_obj_info *)(info1->obj_ptr);
     // object_info = PDC_obj_get_info(obj_id);
     data_type   = object_info->obj_pt->obj_prop_pub->type;

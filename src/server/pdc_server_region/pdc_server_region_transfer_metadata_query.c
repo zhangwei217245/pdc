@@ -4,6 +4,8 @@
 #include <string.h>
 #include "pdc_region.h"
 #include "pdc_logger.h"
+#include "pdc_timing.h"
+#include "pdc_malloc.h"
 
 typedef struct pdc_region_metadata_pkg {
     uint64_t *                      reg_offset;
@@ -58,77 +60,93 @@ static uint64_t metadata_query_buf_create(pdc_obj_region_metadata *regions, int 
 perr_t
 transfer_request_metadata_query_init(int pdc_server_size_input, char *checkpoint)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t ret_value = HG_SUCCESS;
     char *      ptr;
-    int         n_objs, reg_count;
+    int         n_objs, reg_count, ndim;
     int         i, j;
-    FUNC_ENTER(NULL);
 
     metadata_server_objs     = NULL;
     metadata_server_objs_end = NULL;
     metadata_query_buf_head  = NULL;
     metadata_query_buf_end   = NULL;
     pdc_server_size          = pdc_server_size_input;
-    data_server_bytes        = (uint64_t *)calloc(pdc_server_size, sizeof(uint64_t));
+    data_server_bytes        = (uint64_t *)PDC_calloc(pdc_server_size, sizeof(uint64_t));
     query_id_g               = 100000;
     ptr                      = checkpoint;
     pthread_mutex_init(&metadata_query_mutex, NULL);
 
     if (checkpoint) {
         n_objs = *(int *)ptr;
+        if (n_objs <= 0 || n_objs > 1000000) {
+            LOG_ERROR("transfer_request_metadata_query_init: invalid n_objs %d\n", n_objs);
+            FUNC_LEAVE(FAIL);
+        }
         ptr += sizeof(int);
         for (i = 0; i < n_objs; ++i) {
             if (metadata_server_objs) {
-                metadata_server_objs_end->next = (pdc_obj_metadata_pkg *)malloc(sizeof(pdc_obj_metadata_pkg));
-                metadata_server_objs_end       = metadata_server_objs_end->next;
+                metadata_server_objs_end->next =
+                    (pdc_obj_metadata_pkg *)PDC_malloc(sizeof(pdc_obj_metadata_pkg));
+                metadata_server_objs_end = metadata_server_objs_end->next;
             }
             else {
-                metadata_server_objs     = (pdc_obj_metadata_pkg *)malloc(sizeof(pdc_obj_metadata_pkg));
+                metadata_server_objs     = (pdc_obj_metadata_pkg *)PDC_malloc(sizeof(pdc_obj_metadata_pkg));
                 metadata_server_objs_end = metadata_server_objs;
             }
 
             metadata_server_objs_end->obj_id = *(uint64_t *)ptr;
             ptr += sizeof(uint64_t);
-            metadata_server_objs_end->ndim = *(int *)ptr;
+            /* Read ndim into a local, validate it, then use the validated local
+             * for every allocation/copy so the bound is provable to analysis. */
+            ndim = *(int *)ptr;
             ptr += sizeof(int);
-            reg_count = *(int *)ptr;
+            if (ndim <= 0 || ndim > 4) {
+                LOG_ERROR("Invalid ndim %d\n", ndim);
+                FUNC_LEAVE(FAIL);
+            }
+            metadata_server_objs_end->ndim = ndim;
+            reg_count                      = *(int *)ptr;
             ptr += sizeof(int);
+            if (reg_count < 0 || reg_count > 1000000) {
+                LOG_ERROR("Invalid reg_count %d\n", reg_count);
+                FUNC_LEAVE(FAIL);
+            }
 
             metadata_server_objs_end->regions =
-                (pdc_region_metadata_pkg *)malloc(sizeof(pdc_region_metadata_pkg));
+                (pdc_region_metadata_pkg *)PDC_malloc(sizeof(pdc_region_metadata_pkg));
             metadata_server_objs_end->regions_end = metadata_server_objs_end->regions;
 
             metadata_server_objs_end->regions_end->next = NULL;
             metadata_server_objs_end->regions_end->reg_offset =
-                (uint64_t *)malloc(sizeof(uint64_t) * metadata_server_objs_end->ndim * 2);
+                (uint64_t *)PDC_malloc(sizeof(uint64_t) * (size_t)ndim * 2);
             metadata_server_objs_end->regions_end->reg_size =
-                metadata_server_objs_end->regions_end->reg_offset + metadata_server_objs_end->ndim;
+                metadata_server_objs_end->regions_end->reg_offset + ndim;
             metadata_server_objs_end->regions_end->data_server_id = *(uint32_t *)ptr;
             ptr += sizeof(uint32_t);
             memcpy(metadata_server_objs_end->regions_end->reg_offset, ptr,
-                   sizeof(uint64_t) * metadata_server_objs_end->ndim * 2);
-            ptr += sizeof(uint64_t) * metadata_server_objs_end->ndim * 2;
+                   sizeof(uint64_t) * (size_t)ndim * 2);
+            ptr += sizeof(uint64_t) * (size_t)ndim * 2;
 
             for (j = 1; j < reg_count; ++j) {
                 metadata_server_objs_end->regions->next =
-                    (pdc_region_metadata_pkg *)malloc(sizeof(pdc_region_metadata_pkg));
+                    (pdc_region_metadata_pkg *)PDC_malloc(sizeof(pdc_region_metadata_pkg));
                 metadata_server_objs_end->regions_end = metadata_server_objs_end->regions_end->next;
 
                 metadata_server_objs_end->regions_end->next = NULL;
                 metadata_server_objs_end->regions_end->reg_offset =
-                    (uint64_t *)malloc(sizeof(uint64_t) * metadata_server_objs_end->ndim * 2);
+                    (uint64_t *)PDC_malloc(sizeof(uint64_t) * (size_t)ndim * 2);
                 metadata_server_objs_end->regions_end->reg_size =
-                    metadata_server_objs_end->regions_end->reg_offset + metadata_server_objs_end->ndim;
+                    metadata_server_objs_end->regions_end->reg_offset + ndim;
                 metadata_server_objs_end->regions_end->data_server_id = *(uint32_t *)ptr;
                 ptr += sizeof(uint32_t);
                 memcpy(metadata_server_objs_end->regions_end->reg_offset, ptr,
-                       sizeof(uint64_t) * metadata_server_objs_end->ndim * 2);
-                ptr += sizeof(uint64_t) * metadata_server_objs_end->ndim * 2;
+                       sizeof(uint64_t) * (size_t)ndim * 2);
+                ptr += sizeof(uint64_t) * (size_t)ndim * 2;
             }
         }
     }
 
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
@@ -138,29 +156,29 @@ transfer_request_metadata_query_init(int pdc_server_size_input, char *checkpoint
 perr_t
 transfer_request_metadata_query_finalize()
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret_value = HG_SUCCESS;
     pdc_obj_metadata_pkg *   obj_temp, *obj_temp2;
     pdc_region_metadata_pkg *region_temp, *region_temp2;
-    FUNC_ENTER(NULL);
 
     obj_temp = metadata_server_objs;
     while (obj_temp) {
         region_temp = obj_temp->regions;
         while (region_temp) {
-            region_temp2 = region_temp;
-            region_temp  = region_temp->next;
-            free(region_temp2->reg_offset);
-            free(region_temp2);
+            region_temp2             = region_temp;
+            region_temp              = region_temp->next;
+            region_temp2->reg_offset = (uint64_t *)PDC_free(region_temp2->reg_offset);
+            region_temp2             = (pdc_region_metadata_pkg *)PDC_free(region_temp2);
         }
         obj_temp2 = obj_temp;
         obj_temp  = obj_temp->next;
-        free(obj_temp2);
+        obj_temp2 = (pdc_obj_metadata_pkg *)PDC_free(obj_temp2);
     }
     metadata_server_objs = NULL;
 
     pthread_mutex_destroy(&metadata_query_mutex);
 
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
@@ -176,12 +194,14 @@ transfer_request_metadata_query_finalize()
 perr_t
 transfer_request_metadata_query_checkpoint(char **checkpoint, uint64_t *checkpoint_size)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret_value = HG_SUCCESS;
     pdc_obj_metadata_pkg *   obj_temp;
     pdc_region_metadata_pkg *region_temp;
     char *                   ptr;
     int                      reg_count, obj_count;
-    FUNC_ENTER(NULL);
+
     pthread_mutex_lock(&metadata_query_mutex);
 
     // First value is the size of objects
@@ -201,7 +221,7 @@ transfer_request_metadata_query_checkpoint(char **checkpoint, uint64_t *checkpoi
         obj_temp = obj_temp->next;
         obj_count++;
     }
-    *checkpoint = (char *)malloc(*checkpoint_size);
+    *checkpoint = (char *)PDC_malloc(*checkpoint_size);
     ptr         = *checkpoint;
     memcpy(ptr, &obj_count, sizeof(int));
     ptr += sizeof(int);
@@ -234,7 +254,6 @@ transfer_request_metadata_query_checkpoint(char **checkpoint, uint64_t *checkpoi
     }
     pthread_mutex_unlock(&metadata_query_mutex);
 
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
@@ -245,6 +264,8 @@ transfer_request_metadata_query_checkpoint(char **checkpoint, uint64_t *checkpoi
 static uint64_t
 metadata_query_buf_create(pdc_obj_region_metadata *regions, int size, uint64_t *total_buf_size_ptr)
 {
+    FUNC_ENTER(NULL);
+
     pdc_obj_metadata_pkg *   temp;
     pdc_region_metadata_pkg *region_metadata;
     int                      i;
@@ -256,11 +277,14 @@ metadata_query_buf_create(pdc_obj_region_metadata *regions, int size, uint64_t *
     int *                    transfer_request_counters;
     int                      transfer_request_counter_total;
 
-    FUNC_ENTER(NULL);
     // Iterate through all input regions. We compute the total buf size in this loop
     total_data_size                = sizeof(int);
     transfer_request_counter_total = 0;
-    transfer_request_counters      = (int *)calloc(size, sizeof(int));
+    if (size <= 0 || size > 1000000) {
+        LOG_ERROR("metadata_query_buf_create: invalid size %d\n", size);
+        FUNC_LEAVE(0);
+    }
+    transfer_request_counters = (int *)PDC_calloc(size, sizeof(int));
     for (i = 0; i < size; ++i) {
         temp = metadata_server_objs;
         // First check which obj list
@@ -296,9 +320,9 @@ metadata_query_buf_create(pdc_obj_region_metadata *regions, int size, uint64_t *
         goto done;
     }
 
-    query_buf = (pdc_metadata_query_buf *)malloc(sizeof(pdc_metadata_query_buf));
+    query_buf = (pdc_metadata_query_buf *)PDC_malloc(sizeof(pdc_metadata_query_buf));
     // Free query_buf->buf in transfer_request_metadata_query2_bulk_transfer_cb.
-    query_buf->buf  = (char *)malloc(total_data_size);
+    query_buf->buf  = (char *)PDC_malloc(total_data_size);
     query_buf->next = NULL;
     query_buf->id   = query_id_g;
     query_id_g++;
@@ -334,7 +358,7 @@ metadata_query_buf_create(pdc_obj_region_metadata *regions, int size, uint64_t *
                     ptr += sizeof(uint64_t) * regions[i].ndim;
                 }
                 // overlap_size is freed together.
-                free(overlap_offset);
+                overlap_offset  = (uint64_t *)PDC_free(overlap_offset);
                 region_metadata = region_metadata->next;
             }
         }
@@ -351,21 +375,20 @@ metadata_query_buf_create(pdc_obj_region_metadata *regions, int size, uint64_t *
 done:
     *total_buf_size_ptr = total_data_size;
 
-    free(transfer_request_counters);
+    transfer_request_counters = (int *)PDC_free(transfer_request_counters);
     FUNC_LEAVE(query_id);
 }
 
 /**
  * Find previously stored query buffer and return the buffer. Delete the entry from the linked list.
  */
-
 perr_t
 transfer_request_metadata_query_lookup_query_buf(uint64_t query_id, char **buf_ptr)
 {
+    FUNC_ENTER(NULL);
+
     pdc_metadata_query_buf *metadata_query, *previous;
     perr_t                  ret_value = SUCCEED;
-    FUNC_ENTER(NULL);
-    /* pthread_mutex_lock(&metadata_query_mutex); */
 
     previous       = NULL;
     int i          = 0;
@@ -383,8 +406,8 @@ transfer_request_metadata_query_lookup_query_buf(uint64_t query_id, char **buf_p
             if (metadata_query_buf_end == metadata_query) {
                 metadata_query_buf_end = previous;
             }
-            free(metadata_query);
-            goto done;
+            metadata_query = (pdc_metadata_query_buf *)PDC_free(metadata_query);
+            PGOTO_DONE(ret_value);
         }
         i++;
         previous       = metadata_query;
@@ -392,8 +415,6 @@ transfer_request_metadata_query_lookup_query_buf(uint64_t query_id, char **buf_p
     }
     *buf_ptr = NULL;
 done:
-    /* pthread_mutex_unlock(&metadata_query_mutex); */
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
@@ -406,6 +427,8 @@ uint64_t
 transfer_request_metadata_query_parse(int32_t n_objs, char *buf, uint8_t is_write,
                                       uint64_t *total_buf_size_ptr)
 {
+    FUNC_ENTER(NULL);
+
     char *                   ptr = buf;
     int                      i;
     uint64_t                 query_id = 0;
@@ -414,10 +437,11 @@ transfer_request_metadata_query_parse(int32_t n_objs, char *buf, uint8_t is_writ
     uint8_t                  region_partition;
     pdc_obj_region_metadata *region_metadata;
 
-    FUNC_ENTER(NULL);
-    /* pthread_mutex_lock(&metadata_query_mutex); */
-
-    region_metadata = (pdc_obj_region_metadata *)malloc(sizeof(pdc_obj_region_metadata) * n_objs);
+    if (n_objs <= 0 || n_objs > 1000000) {
+        LOG_ERROR("transfer_request_metadata_query_parse: invalid n_objs %d\n", n_objs);
+        FUNC_LEAVE(0);
+    }
+    region_metadata = (pdc_obj_region_metadata *)PDC_malloc(sizeof(pdc_obj_region_metadata) * n_objs);
 
     for (i = 0; i < n_objs; ++i) {
         region_metadata[i].obj_id = *((uint64_t *)ptr);
@@ -440,10 +464,8 @@ transfer_request_metadata_query_parse(int32_t n_objs, char *buf, uint8_t is_writ
                                                    unit, data_server_id, region_partition);
         }
     }
-    query_id = metadata_query_buf_create(region_metadata, n_objs, total_buf_size_ptr);
-    free(region_metadata);
-    /* pthread_mutex_unlock(&metadata_query_mutex); */
-    fflush(stdout);
+    query_id        = metadata_query_buf_create(region_metadata, n_objs, total_buf_size_ptr);
+    region_metadata = (pdc_obj_region_metadata *)PDC_free(region_metadata);
     FUNC_LEAVE(query_id);
 }
 
@@ -452,16 +474,17 @@ transfer_request_metadata_reg_append(pdc_region_metadata_pkg *regions, int ndim,
                                      uint64_t *reg_size, size_t unit, uint32_t data_server_id,
                                      uint8_t region_partition)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t ret_value = HG_SUCCESS;
     uint64_t    min_bytes;
     uint64_t    min_bytes_server;
     int         i;
     uint64_t    total_reg_size;
-    FUNC_ENTER(NULL);
 
     regions->next = NULL;
 
-    regions->reg_offset = (uint64_t *)malloc(sizeof(uint64_t) * ndim * 2);
+    regions->reg_offset = (uint64_t *)PDC_malloc(sizeof(uint64_t) * ndim * 2);
     regions->reg_size   = regions->reg_offset + ndim;
 
     memcpy(regions->reg_offset, reg_offset, sizeof(uint64_t) * ndim);
@@ -489,7 +512,6 @@ transfer_request_metadata_reg_append(pdc_region_metadata_pkg *regions, int ndim,
         regions->data_server_id = data_server_id;
     }
 
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
 
@@ -497,11 +519,12 @@ static uint64_t
 transfer_request_metadata_query_append(uint64_t obj_id, int ndim, uint64_t *reg_offset, uint64_t *reg_size,
                                        size_t unit, uint32_t data_server_id, uint8_t region_partition)
 {
+    FUNC_ENTER(NULL);
+
     pdc_obj_metadata_pkg *   temp;
     pdc_region_metadata_pkg *region_metadata;
     pdc_region_metadata_pkg *temp_region_metadata;
 
-    FUNC_ENTER(NULL);
     temp = metadata_server_objs;
     while (temp) {
         if (temp->obj_id == obj_id) {
@@ -510,7 +533,7 @@ transfer_request_metadata_query_append(uint64_t obj_id, int ndim, uint64_t *reg_
         temp = temp->next;
     }
     if (temp == NULL) {
-        temp = (pdc_obj_metadata_pkg *)malloc(sizeof(pdc_obj_metadata_pkg));
+        temp = (pdc_obj_metadata_pkg *)PDC_malloc(sizeof(pdc_obj_metadata_pkg));
         if (metadata_server_objs) {
             metadata_server_objs_end->next = temp;
             metadata_server_objs_end       = temp;
@@ -534,7 +557,7 @@ transfer_request_metadata_query_append(uint64_t obj_id, int ndim, uint64_t *reg_
         region_metadata = region_metadata->next;
     }
     // Reaching this line means that we are creating a new region and append it to the end of the object list.
-    temp_region_metadata = (pdc_region_metadata_pkg *)malloc(sizeof(pdc_region_metadata_pkg));
+    temp_region_metadata = (pdc_region_metadata_pkg *)PDC_malloc(sizeof(pdc_region_metadata_pkg));
     if (temp->regions) {
         temp->regions_end->next = temp_region_metadata;
         temp->regions_end       = temp_region_metadata;
@@ -545,6 +568,5 @@ transfer_request_metadata_query_append(uint64_t obj_id, int ndim, uint64_t *reg_
     }
     transfer_request_metadata_reg_append(temp_region_metadata, ndim, reg_offset, reg_size, unit,
                                          data_server_id, region_partition);
-    fflush(stdout);
     FUNC_LEAVE(temp->regions_end->data_server_id);
 }

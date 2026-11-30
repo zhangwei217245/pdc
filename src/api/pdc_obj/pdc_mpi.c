@@ -29,15 +29,16 @@
 #include "pdc_client_connect.h"
 #include "pdc_mpi.h"
 
+#ifdef ENABLE_MPI
 pdcid_t
-PDCobj_create_mpi(pdcid_t cont_id, const char *obj_name, pdcid_t obj_prop_id, int rank_id, MPI_Comm comm)
+PDCobj_create_coll(pdcid_t cont_id, const char *obj_name, pdcid_t obj_prop_id, int rank_id, MPI_Comm comm)
 {
-    pdcid_t               ret_value = SUCCEED;
-    struct _pdc_obj_info *p         = NULL;
-    struct _pdc_id_info * id_info   = NULL;
-    int                   rank;
-
     FUNC_ENTER(NULL);
+
+    struct _pdc_obj_info *p       = NULL;
+    struct _pdc_id_info * id_info = NULL;
+    int                   rank;
+    pdcid_t               ret_value;
 
     MPI_Comm_rank(comm, &rank);
     if (rank == rank_id) {
@@ -46,40 +47,64 @@ PDCobj_create_mpi(pdcid_t cont_id, const char *obj_name, pdcid_t obj_prop_id, in
     else
         ret_value = PDC_obj_create(cont_id, obj_name, obj_prop_id, PDC_OBJ_LOCAL);
 
-    id_info = PDC_find_id(ret_value);
-    p       = (struct _pdc_obj_info *)(id_info->obj_ptr);
+    if (ret_value == 0)
+        PGOTO_ERROR(0, "PDC_obj_create failed");
+    if ((id_info = PDC_find_id(ret_value)) == NULL)
+        PGOTO_ERROR(0, "Failed to find PDC ID: %d", ret_value);
+
+    p = (struct _pdc_obj_info *)(id_info->obj_ptr);
 
     MPI_Bcast(&(p->obj_info_pub->meta_id), 1, MPI_LONG_LONG, rank_id, comm);
     MPI_Bcast(&(p->obj_info_pub->metadata_server_id), 1, MPI_UINT32_T, rank_id, comm);
     MPI_Bcast(&(((pdc_metadata_t *)p->metadata)->data_server_id), 1, MPI_UINT32_T, rank_id, comm);
     MPI_Bcast(&(((pdc_metadata_t *)p->metadata)->region_partition), 1, MPI_UINT8_T, rank_id, comm);
 
+done:
     FUNC_LEAVE(ret_value);
 }
+#else
+pdcid_t
+PDCobj_create_coll(pdcid_t cont_id, const char *obj_name, pdcid_t obj_prop_id, int rank_id, int comm)
+{
+    FUNC_ENTER(NULL);
 
+    pdcid_t ret_value;
+
+    (void)rank_id;
+    (void)comm;
+
+    ret_value = PDC_obj_create(cont_id, obj_name, obj_prop_id, PDC_OBJ_GLOBAL);
+    if (ret_value == 0)
+        PGOTO_ERROR(0, "PDC_obj_create failed");
+
+done:
+    FUNC_LEAVE(ret_value);
+}
+#endif
+
+#ifdef ENABLE_MPI
 perr_t
 PDCobj_encode(pdcid_t obj_id, pdcid_t *meta_id)
 {
-    perr_t                ret_value = FAIL;
+    FUNC_ENTER(NULL);
+
+    perr_t                ret_value = SUCCEED;
     struct _pdc_id_info * objinfo;
     struct _pdc_obj_info *obj;
     int                   client_rank, client_size;
 
-    FUNC_ENTER(NULL);
-
     MPI_Comm_size(MPI_COMM_WORLD, &client_size);
     if (client_size < 2)
-        PGOTO_ERROR(ret_value, "Requires at least two processes.");
+        PGOTO_ERROR(FAIL, "Requires at least two processes");
 
     MPI_Comm_rank(MPI_COMM_WORLD, &client_rank);
 
     if (client_rank == 0) {
-        objinfo = PDC_find_id(obj_id);
-        if (objinfo == NULL)
-            PGOTO_ERROR(ret_value, "cannot locate object ID");
+        if ((objinfo = PDC_find_id(obj_id)) == NULL)
+            PGOTO_ERROR(FAIL, "Failed to find PDC ID: %d", obj_id);
         obj = (struct _pdc_obj_info *)(objinfo->obj_ptr);
         if (obj->location == PDC_OBJ_LOCAL)
-            PGOTO_ERROR(FAIL, "trying to encode local object");
+            PGOTO_ERROR(FAIL, "Trying to encode local object");
         *meta_id = obj->obj_info_pub->meta_id;
     }
 
@@ -90,27 +115,26 @@ done:
 pdcid_t
 PDCobj_decode(pdcid_t obj_id, pdcid_t meta_id)
 {
+    FUNC_ENTER(NULL);
+
     pdcid_t               ret_value = 0;
     struct _pdc_id_info * objinfo;
     struct _pdc_obj_info *obj;
     int                   client_rank, client_size;
 
-    FUNC_ENTER(NULL);
-
     MPI_Comm_size(MPI_COMM_WORLD, &client_size);
     if (client_size < 2)
-        PGOTO_ERROR(ret_value, "Requires at least two processes.");
+        PGOTO_ERROR(ret_value, "Requires at least two processes");
 
     MPI_Comm_rank(MPI_COMM_WORLD, &client_rank);
     if (client_rank != 0) {
-        objinfo = PDC_find_id(obj_id);
-        if (objinfo == NULL)
-            PGOTO_ERROR(ret_value, "cannot locate object ID");
+        if ((objinfo = PDC_find_id(obj_id)) == NULL)
+            PGOTO_ERROR(ret_value, "Failed to find PDC ID: %d", obj_id);
         obj                        = (struct _pdc_obj_info *)(objinfo->obj_ptr);
         obj->obj_info_pub->meta_id = meta_id;
     }
 
 done:
-    fflush(stdout);
     FUNC_LEAVE(ret_value);
 }
+#endif

@@ -92,8 +92,8 @@ main(int argc, char **argv)
     data = (double *)malloc(sizeof(double) * local_size[0] * local_size[1] * local_size[2]);
 
     if (nproc <= 16)
-        LOG_INFO("Rank %d: offset %llu, %llu, %llu size %llu, %llu, %llu\n", rank, offset[0], offset[1],
-                 offset[2], size[0], size[1], size[2]);
+        LOG_INFO("Offset %llu, %llu, %llu size %llu, %llu, %llu\n", offset[0], offset[1], offset[2], size[0],
+                 size[1], size[2]);
 
 #ifdef ENABLE_MPI
     t0 = MPI_Wtime();
@@ -139,8 +139,11 @@ main(int argc, char **argv)
     PDCprop_set_obj_app_name(obj_prop, "EQSIM");
     /* PDCprop_set_obj_transfer_region_type(obj_prop, PDC_REGION_LOCAL); */
 
-    obj = PDCobj_create_mpi(cont, "run1", obj_prop, 0, MPI_COMM_WORLD);
-    /* obj = PDCobj_create(cont, "run1", obj_prop); */
+#ifdef ENABLE_MPI
+    obj = PDCobj_create_coll(cont, "run1", obj_prop, 0, MPI_COMM_WORLD);
+#else
+    obj = PDCobj_create(cont, "run1", obj_prop);
+#endif
     if (obj <= 0)
         LOG_ERROR("Failed to create object\n");
 
@@ -158,14 +161,14 @@ main(int argc, char **argv)
     value_size   = 4 * sizeof(double);
 
     if (PDCobj_put_tag(obj, tag_name, tag_value, PDC_DOUBLE, value_size) < 0)
-        LOG_ERROR("Rank %d fail to put tag\n", rank);
+        LOG_ERROR("Failed to put tag\n", rank);
 
     // Query the created object
     pdc_metadata_t *metadata;
     uint32_t        metadata_server_id;
     PDC_Client_query_metadata_name_timestep("run1", 0, &metadata, &metadata_server_id);
     if (metadata == NULL || metadata->obj_id == 0) {
-        LOG_ERROR("Error with metadata!\n");
+        LOG_ERROR("Error with metadata\n");
     }
 
     int                    ndim = 3;

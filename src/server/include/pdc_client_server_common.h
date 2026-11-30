@@ -31,6 +31,7 @@
 #include "pdc_prop_pkg.h"
 #include "pdc_analysis_and_transforms_common.h"
 #include "pdc_query.h"
+#include "pdc_malloc.h"
 
 #include "pdc_timing.h"
 #include "pdc_server_region_transfer_metadata_query.h"
@@ -1190,1251 +1191,1230 @@ typedef struct {
 static hg_return_t
 hg_proc_pdc_kvtag_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t  ret;
     pdc_kvtag_t *struct_data = (pdc_kvtag_t *)data;
 
     ret = hg_proc_hg_string_t(proc, &struct_data->name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->size);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     if (struct_data->size) {
         switch (hg_proc_get_op(proc)) {
             case HG_DECODE:
-                struct_data->value = malloc(struct_data->size);
+                struct_data->value = PDC_malloc(struct_data->size);
                 /* HG_FALLTHROUGH(); */
                 /* FALLTHRU */
             case HG_ENCODE:
                 ret = hg_proc_raw(proc, struct_data->value, struct_data->size);
                 break;
             case HG_FREE:
-                free(struct_data->value);
+                struct_data->value = (void *)PDC_free(struct_data->value);
             default:
                 break;
         }
     }
 
-    return ret;
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_region_info_transfer_t */
 static hg_return_t
 hg_proc_region_info_transfer_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t             ret;
     region_info_transfer_t *struct_data = (region_info_transfer_t *)data;
 
     ret = hg_proc_hg_size_t(proc, &struct_data->ndim);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
     for (int i = 0; i < DIM_MAX; i++) {
         ret = hg_proc_uint64_t(proc, &(struct_data->start[i]));
         if (ret != HG_SUCCESS) {
-            return ret;
+            FUNC_LEAVE(ret);
         }
     }
     for (int i = 0; i < DIM_MAX; i++) {
         ret = hg_proc_uint64_t(proc, &(struct_data->count[i]));
         if (ret != HG_SUCCESS) {
-            return ret;
+            FUNC_LEAVE(ret);
         }
     }
 
-    return ret;
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_region_lock_in_t */
 static HG_INLINE hg_return_t
 hg_proc_region_lock_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t       ret;
     region_lock_in_t *struct_data = (region_lock_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->meta_server_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->access_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->local_reg_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->mapping);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->data_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_size_t(proc, &struct_data->data_unit);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->lock_mode);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_region_lock_out_t */
 static HG_INLINE hg_return_t
 hg_proc_region_lock_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t        ret;
     region_lock_out_t *struct_data = (region_lock_out_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_region_transform_and_lock_in_t */
 static HG_INLINE hg_return_t
 hg_proc_region_transform_and_lock_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                     ret;
     region_transform_and_lock_in_t *struct_data = (region_transform_and_lock_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->meta_server_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->access_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->local_reg_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->mapping);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->data_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->lock_mode);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->dest_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->transform_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->transform_state);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_bulk_t(proc, &struct_data->local_bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->transform_data_size);
     if (ret != HG_SUCCESS) {
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->client_data_ptr);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
-    return ret;
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_region_analysis_and_lock_in_t */
 static HG_INLINE hg_return_t
 hg_proc_region_analysis_and_lock_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                    ret;
     region_analysis_and_lock_in_t *struct_data = (region_analysis_and_lock_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->meta_server_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->access_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->local_reg_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->mapping);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->data_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->lock_mode);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->analysis_meta_index);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->n_args);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->output_obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->type_extent);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->output_type_extent);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->input_iter);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->output_iter);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_query_transfer_in_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_query_transfer_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                   ret;
     metadata_query_transfer_in_t *struct_data = (metadata_query_transfer_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->is_list_all);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->user_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->app_name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->obj_name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->time_step_from);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->time_step_to);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_size_t(proc, &struct_data->ndim);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->tags);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->k_query);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->vfrom_query);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->vto_query);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_query_transfer_out_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_query_transfer_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                    ret;
     metadata_query_transfer_out_t *struct_data = (metadata_query_transfer_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->server_time_elapsed);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->server_memory_consumption);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_bulk_t(proc, &struct_data->bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_pdc_metadata_transfer_t */
 static hg_return_t
 hg_proc_pdc_metadata_transfer_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret;
     pdc_metadata_transfer_t *struct_data = (pdc_metadata_transfer_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->user_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->app_name);
     if (ret != HG_SUCCESS) {
-        // HG_LOG_ERROR("Proc app_name error");
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->obj_name);
     if (ret != HG_SUCCESS) {
-        // HG_LOG_ERROR("Proc obj_name error");
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->time_step);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->cont_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->data_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_size_t(proc, &struct_data->ndim);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-
     ret = hg_proc_uint64_t(proc, &struct_data->dims0);
-
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->dims1);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->dims2);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->dims3);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->data_location);
     if (ret != HG_SUCCESS) {
-        // HG_LOG_ERROR("Proc data_location error");
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->tags);
     if (ret != HG_SUCCESS) {
-        // HG_LOG_ERROR("Proc tags error");
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->data_server_id);
     if (ret != HG_SUCCESS) {
-        // HG_LOG_ERROR("Proc data_server_id error");
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->region_partition);
     if (ret != HG_SUCCESS) {
-        // HG_LOG_ERROR("Proc region_partition error");
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->consistency);
     if (ret != HG_SUCCESS) {
-        // HG_LOG_ERROR("Proc consistency error");
-        return ret;
+        FUNC_LEAVE(ret);
     }
     // Added to support transforms
     ret = hg_proc_int32_t(proc, &struct_data->current_state);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->t_storage_order);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->t_dtype);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_size_t(proc, &struct_data->t_ndim);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->t_dims0);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->t_dims1);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->t_dims2);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->t_dims3);
-
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->t_meta_index);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_send_rpc_in_t */
 static HG_INLINE hg_return_t
 hg_proc_send_rpc_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t    ret;
     send_rpc_in_t *struct_data = (send_rpc_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_send_rpc_out_t */
 static HG_INLINE hg_return_t
 hg_proc_send_rpc_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t     ret;
     send_rpc_out_t *struct_data = (send_rpc_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_add_tag_in_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_add_tag_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     metadata_add_tag_in_t *struct_data = (metadata_add_tag_in_t *)data;
 
     ret = hg_proc_hg_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_const_string_t(proc, &struct_data->new_tag);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_get_kvtag_in_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_get_kvtag_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret;
     metadata_get_kvtag_in_t *struct_data = (metadata_get_kvtag_in_t *)data;
 
     ret = hg_proc_hg_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->key);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_add_tag_out_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_add_tag_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t             ret;
     metadata_add_tag_out_t *struct_data = (metadata_add_tag_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_get_kvtag_out_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_get_kvtag_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t               ret;
     metadata_get_kvtag_out_t *struct_data = (metadata_get_kvtag_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_pdc_kvtag_t(proc, &struct_data->kvtag);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
-    return ret;
+    FUNC_LEAVE(ret);
 }
 
 static HG_INLINE hg_return_t
 hg_proc_metadata_add_kvtag_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret;
     metadata_add_kvtag_in_t *struct_data = (metadata_add_kvtag_in_t *)data;
 
     ret = hg_proc_hg_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_pdc_kvtag_t(proc, &struct_data->kvtag);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_update_in_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_update_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t           ret;
     metadata_update_in_t *struct_data = (metadata_update_in_t *)data;
 
     ret = hg_proc_hg_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->new_metadata);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_update_out_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_update_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     metadata_update_out_t *struct_data = (metadata_update_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_delete_by_id_in_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_delete_by_id_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                 ret;
     metadata_delete_by_id_in_t *struct_data = (metadata_delete_by_id_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_delete_by_id_out_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_delete_by_id_out_t(hg_proc_t proc, void *data)
-
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                  ret;
     metadata_delete_by_id_out_t *struct_data = (metadata_delete_by_id_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_delete_in_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_delete_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t           ret;
     metadata_delete_in_t *struct_data = (metadata_delete_in_t *)data;
 
     ret = hg_proc_hg_string_t(proc, &struct_data->obj_name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->time_step);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_delete_out_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_delete_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     metadata_delete_out_t *struct_data = (metadata_delete_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_query_in_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_query_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t          ret;
     metadata_query_in_t *struct_data = (metadata_query_in_t *)data;
 
     ret = hg_proc_hg_const_string_t(proc, &struct_data->obj_name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->time_step);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
-    return ret;
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_metadata_query_out_t */
 static HG_INLINE hg_return_t
 hg_proc_metadata_query_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t           ret         = HG_SUCCESS;
     metadata_query_out_t *struct_data = (metadata_query_out_t *)data;
 
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_gen_cont_id_in_t */
 static HG_INLINE hg_return_t
 hg_proc_gen_cont_id_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t       ret;
     gen_cont_id_in_t *struct_data = (gen_cont_id_in_t *)data;
 
     ret = hg_proc_hg_const_string_t(proc, &struct_data->cont_name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
-    return ret;
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_gen_cont_id_out_t */
 static HG_INLINE hg_return_t
 hg_proc_gen_cont_id_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t        ret;
     gen_cont_id_out_t *struct_data = (gen_cont_id_out_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->cont_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_gen_obj_id_in_t */
 static HG_INLINE hg_return_t
 hg_proc_gen_obj_id_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t      ret;
     gen_obj_id_in_t *struct_data = (gen_obj_id_in_t *)data;
 
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->data);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->data_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_gen_obj_id_out_t */
 static HG_INLINE hg_return_t
 hg_proc_gen_obj_id_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t       ret;
     gen_obj_id_out_t *struct_data = (gen_obj_id_out_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_server_lookup_remote_server_in_t */
 static HG_INLINE hg_return_t
 hg_proc_server_lookup_remote_server_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                       ret;
     server_lookup_remote_server_in_t *struct_data = (server_lookup_remote_server_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->server_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_server_lookup_remote_server_out_t */
 static HG_INLINE hg_return_t
 hg_proc_server_lookup_remote_server_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                        ret;
     server_lookup_remote_server_out_t *struct_data = (server_lookup_remote_server_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_server_lookup_client_in_t */
 static HG_INLINE hg_return_t
 hg_proc_server_lookup_client_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                ret;
     server_lookup_client_in_t *struct_data = (server_lookup_client_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->server_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->nserver);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->server_addr);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_server_lookup_client_out_t */
 static HG_INLINE hg_return_t
 hg_proc_server_lookup_client_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                 ret;
     server_lookup_client_out_t *struct_data = (server_lookup_client_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_client_test_connect_in_t */
 static HG_INLINE hg_return_t
 hg_proc_client_test_connect_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t               ret;
     client_test_connect_in_t *struct_data = (client_test_connect_in_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->client_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->nclient);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->is_init);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->client_addr);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_client_test_connect_out_t */
 static HG_INLINE hg_return_t
 hg_proc_client_test_connect_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                ret;
     client_test_connect_out_t *struct_data = (client_test_connect_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_notify_io_complete_in_t */
 static HG_INLINE hg_return_t
 hg_proc_notify_io_complete_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret;
     notify_io_complete_in_t *struct_data = (notify_io_complete_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->io_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->shm_addr);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_notify_io_complete_out_t */
 static HG_INLINE hg_return_t
 hg_proc_notify_io_complete_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t               ret;
     notify_io_complete_out_t *struct_data = (notify_io_complete_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_notify_region_update_in_t */
 static HG_INLINE hg_return_t
 hg_proc_notify_region_update_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                ret;
     notify_region_update_in_t *struct_data = (notify_region_update_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->reg_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_notify_region_update_out_t */
 static HG_INLINE hg_return_t
 hg_proc_notify_region_update_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                 ret;
     notify_region_update_out_t *struct_data = (notify_region_update_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_flush_obj_all_in_t */
 static HG_INLINE hg_return_t
 hg_proc_flush_obj_all_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t         ret;
     flush_obj_all_in_t *struct_data = (flush_obj_all_in_t *)data;
 
     ret = hg_proc_uint8_t(proc, &struct_data->tag);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_flush_obj_all_out_t */
 static HG_INLINE hg_return_t
 hg_proc_flush_obj_all_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t          ret;
     flush_obj_all_out_t *struct_data = (flush_obj_all_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_obj_reset_dims_in_t */
 static HG_INLINE hg_return_t
 hg_proc_obj_reset_dims_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t          ret;
     obj_reset_dims_in_t *struct_data = (obj_reset_dims_in_t *)data;
 
     ret = hg_proc_hg_const_string_t(proc, &struct_data->obj_name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->time_step);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->ndim);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->dims0);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->dims1);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->dims2);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_obj_reset_dims_out_t */
 static HG_INLINE hg_return_t
 hg_proc_obj_reset_dims_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t           ret;
     obj_reset_dims_out_t *struct_data = (obj_reset_dims_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_flush_obj_in_t */
 static HG_INLINE hg_return_t
 hg_proc_flush_obj_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t     ret;
     flush_obj_in_t *struct_data = (flush_obj_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_flush_obj_out_t */
 static HG_INLINE hg_return_t
 hg_proc_flush_obj_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t      ret;
     flush_obj_out_t *struct_data = (flush_obj_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_close_server_in_t */
 static HG_INLINE hg_return_t
 hg_proc_close_server_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t        ret;
     close_server_in_t *struct_data = (close_server_in_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->client_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_close_server_out_t */
 static HG_INLINE hg_return_t
 hg_proc_close_server_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t         ret;
     close_server_out_t *struct_data = (close_server_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_bulk_rpc_in_t */
@@ -2442,806 +2422,813 @@ hg_proc_close_server_out_t(hg_proc_t proc, void *data)
 static HG_INLINE hg_return_t
 hg_proc_bulk_rpc_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t    ret         = HG_SUCCESS;
     bulk_rpc_in_t *struct_data = (bulk_rpc_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
     ret = hg_proc_int32_t(proc, &struct_data->ndim);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->cnt);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->total);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->seq_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->seq_id2);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->origin);
-
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-
     ret = hg_proc_int32_t(proc, &struct_data->op_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-
     ret = hg_proc_int32_t(proc, &struct_data->data_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
     if (struct_data->cnt > 0) {
         ret = hg_proc_hg_bulk_t(proc, &struct_data->bulk_handle);
 
         if (ret != HG_SUCCESS) {
-
-            return ret;
+            FUNC_LEAVE(ret);
         }
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_bulk_rpc_out_t */
 static HG_INLINE hg_return_t
 hg_proc_bulk_rpc_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t     ret         = HG_SUCCESS;
     bulk_rpc_out_t *struct_data = (bulk_rpc_out_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_get_remote_metadata_in_t */
 static HG_INLINE hg_return_t
 hg_proc_get_remote_metadata_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t               ret;
     get_remote_metadata_in_t *struct_data = (get_remote_metadata_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_get_remote_metadata_out_t */
 static HG_INLINE hg_return_t
 hg_proc_get_remote_metadata_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                ret;
     get_remote_metadata_out_t *struct_data = (get_remote_metadata_out_t *)data;
 
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_buf_map_in_t */
 static HG_INLINE hg_return_t
 hg_proc_buf_map_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t   ret;
     buf_map_in_t *struct_data = (buf_map_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->meta_server_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->local_reg_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->remote_obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->local_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->remote_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_size_t(proc, &struct_data->ndim);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_size_t(proc, &struct_data->remote_unit);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_bulk_t(proc, &struct_data->local_bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->remote_region_unit);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->remote_region_nounit);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->local_region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_buf_map_out_t */
 static HG_INLINE hg_return_t
 hg_proc_buf_map_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t    ret;
     buf_map_out_t *struct_data = (buf_map_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     transfer_request_in_t *struct_data = (transfer_request_in_t *)data;
     ret                                = hg_proc_hg_bulk_t(proc, &struct_data->local_bulk_handle);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->remote_region);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     for (int i = 0; i < DIM_MAX; i++) {
         ret = hg_proc_uint64_t(proc, &struct_data->obj_dims[i]);
         if (ret != HG_SUCCESS) {
-            return ret;
+            FUNC_LEAVE(ret);
         }
     }
     ret = hg_proc_hg_size_t(proc, &struct_data->remote_unit);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->obj_ndim);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->meta_server_id);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->access_type);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_out_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t             ret;
     transfer_request_out_t *struct_data = (transfer_request_out_t *)data;
     ret                                 = hg_proc_uint64_t(proc, &struct_data->metadata_id);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_status_in_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_status_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                   ret;
     transfer_request_status_in_t *struct_data = (transfer_request_status_in_t *)data;
     ret                                       = hg_proc_uint64_t(proc, &struct_data->transfer_request_id);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_status_out_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_status_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                    ret;
     transfer_request_status_out_t *struct_data = (transfer_request_status_out_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->status);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
-
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_wait_all_in_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_wait_all_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                     ret;
     transfer_request_wait_all_in_t *struct_data = (transfer_request_wait_all_in_t *)data;
     ret                                         = hg_proc_hg_bulk_t(proc, &struct_data->local_bulk_handle);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->total_buf_size);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->n_objs);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_wait_all_out_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_wait_all_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                      ret;
     transfer_request_wait_all_out_t *struct_data = (transfer_request_wait_all_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_all_in_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_all_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                ret;
     transfer_request_all_in_t *struct_data = (transfer_request_all_in_t *)data;
     ret                                    = hg_proc_hg_bulk_t(proc, &struct_data->local_bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->total_buf_size);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->n_objs);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->access_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->client_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_all_out_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_all_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                 ret;
     transfer_request_all_out_t *struct_data = (transfer_request_all_out_t *)data;
     ret                                     = hg_proc_uint64_t(proc, &struct_data->metadata_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_metadata_query_in_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_metadata_query_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                           ret;
     transfer_request_metadata_query_in_t *struct_data = (transfer_request_metadata_query_in_t *)data;
     ret = hg_proc_hg_bulk_t(proc, &struct_data->local_bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->total_buf_size);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->n_objs);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->is_write);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_metadata_query_out_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_metadata_query_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                            ret;
     transfer_request_metadata_query_out_t *struct_data = (transfer_request_metadata_query_out_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->query_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-
     ret = hg_proc_uint64_t(proc, &struct_data->total_buf_size);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_metadata_query2_in_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_metadata_query2_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                            ret;
     transfer_request_metadata_query2_in_t *struct_data = (transfer_request_metadata_query2_in_t *)data;
     ret = hg_proc_hg_bulk_t(proc, &struct_data->local_bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->total_buf_size);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->query_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_metadata_query2_out_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_metadata_query2_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                             ret;
     transfer_request_metadata_query2_out_t *struct_data = (transfer_request_metadata_query2_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_wait_in_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_wait_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                 ret;
     transfer_request_wait_in_t *struct_data = (transfer_request_wait_in_t *)data;
     ret                                     = hg_proc_int32_t(proc, &struct_data->access_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
     ret = hg_proc_uint64_t(proc, &struct_data->transfer_request_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_transfer_request_wait_out_t */
 static HG_INLINE hg_return_t
 hg_proc_transfer_request_wait_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                  ret;
     transfer_request_wait_out_t *struct_data = (transfer_request_wait_out_t *)data;
     ret                                      = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_buf_unmap_in_t */
 static HG_INLINE hg_return_t
 hg_proc_buf_unmap_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t     ret;
     buf_unmap_in_t *struct_data = (buf_unmap_in_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->meta_server_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->remote_obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->remote_reg_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->remote_region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_buf_unmap_out_t */
 static HG_INLINE hg_return_t
 hg_proc_buf_unmap_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t      ret;
     buf_unmap_out_t *struct_data = (buf_unmap_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_data_server_read_in_t */
 static HG_INLINE hg_return_t
 hg_proc_data_server_read_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     data_server_read_in_t *struct_data = (data_server_read_in_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->client_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->nclient);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->nupdate);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->meta);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->cache_percentage);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_data_server_read_out_t */
 static HG_INLINE hg_return_t
 hg_proc_data_server_read_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t             ret;
     data_server_read_out_t *struct_data = (data_server_read_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_data_server_write_in_t */
 static HG_INLINE hg_return_t
 hg_proc_data_server_write_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t             ret;
     data_server_write_in_t *struct_data = (data_server_write_in_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->client_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->nclient);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->nupdate);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->shm_addr);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->meta);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_data_server_write_out_t */
 static HG_INLINE hg_return_t
 hg_proc_data_server_write_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret;
     data_server_write_out_t *struct_data = (data_server_write_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_data_server_read_check_in_t */
 static HG_INLINE hg_return_t
 hg_proc_data_server_read_check_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                  ret;
     data_server_read_check_in_t *struct_data = (data_server_read_check_in_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->client_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->meta);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_data_server_read_check_out_t */
 static HG_INLINE hg_return_t
 hg_proc_data_server_read_check_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                   ret;
     data_server_read_check_out_t *struct_data = (data_server_read_check_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->shm_addr);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_data_server_write_check_in_t */
 static HG_INLINE hg_return_t
 hg_proc_data_server_write_check_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                   ret;
     data_server_write_check_in_t *struct_data = (data_server_write_check_in_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->client_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->meta);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_data_server_write_check_out_t */
 static HG_INLINE hg_return_t
 hg_proc_data_server_write_check_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                    ret;
     data_server_write_check_out_t *struct_data = (data_server_write_check_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_region_storage_meta_t */
 static HG_INLINE hg_return_t
 hg_proc_region_storage_meta_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     region_storage_meta_t *struct_data = (region_storage_meta_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
 
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region_transfer);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->storage_location);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->offset);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->size);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_pdc_histogram_t */
 static HG_INLINE hg_return_t
 hg_proc_pdc_histogram_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t      ret;
     pdc_histogram_t *struct_data = (pdc_histogram_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->dtype);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->nbin);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->incr);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     if (struct_data->nbin > 0) {
         switch (hg_proc_get_op(proc)) {
             case HG_DECODE:
-                struct_data->range = malloc(struct_data->nbin * sizeof(double) * 2);
-                struct_data->bin   = malloc(struct_data->nbin * sizeof(uint64_t));
+                struct_data->range = PDC_malloc(struct_data->nbin * sizeof(double) * 2);
+                struct_data->bin   = PDC_malloc(struct_data->nbin * sizeof(uint64_t));
                 /* HG_FALLTHROUGH(); */
                 /* FALLTHRU */
             case HG_ENCODE:
@@ -3250,398 +3237,411 @@ hg_proc_pdc_histogram_t(hg_proc_t proc, void *data)
                 break;
             case HG_FREE:
                 if (struct_data->range)
-                    free(struct_data->range);
+                    struct_data->range = (double *)PDC_free(struct_data->range);
                 if (struct_data->bin)
-                    free(struct_data->bin);
+                    struct_data->bin = (uint64_t *)PDC_free(struct_data->bin);
                 /* FALLTHRU */
             default:
                 break;
         }
     }
 
-    return ret;
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_update_region_loc_in_t */
 static HG_INLINE hg_return_t
 hg_proc_update_region_loc_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t             ret;
     update_region_loc_in_t *struct_data = (update_region_loc_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->storage_location);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->offset);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->has_hist);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     if (struct_data->has_hist == 1) {
         ret = hg_proc_pdc_histogram_t(proc, &struct_data->hist);
         if (ret != HG_SUCCESS) {
-
-            return ret;
+            FUNC_LEAVE(ret);
         }
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_update_region_loc_out_t */
 static HG_INLINE hg_return_t
 hg_proc_update_region_loc_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret;
     update_region_loc_out_t *struct_data = (update_region_loc_out_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_get_metadata_by_id_in_t */
 static HG_INLINE hg_return_t
 hg_proc_get_metadata_by_id_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t              ret;
     get_metadata_by_id_in_t *struct_data = (get_metadata_by_id_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_get_metadata_by_id_out_t */
 static HG_INLINE hg_return_t
 hg_proc_get_metadata_by_id_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t               ret;
     get_metadata_by_id_out_t *struct_data = (get_metadata_by_id_out_t *)data;
 
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->res_meta);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_pdc_serialized_data_t */
 static HG_INLINE hg_return_t
 hg_proc_pdc_serialized_data_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     pdc_serialized_data_t *struct_data = (pdc_serialized_data_t *)data;
 
     ret = hg_proc_hg_string_t(proc, &struct_data->buf);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_get_storage_info_single_out_t */
 static HG_INLINE hg_return_t
 hg_proc_get_storage_info_single_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                    ret;
     get_storage_info_single_out_t *struct_data = (get_storage_info_single_out_t *)data;
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region_transfer);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->storage_loc);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->file_offset);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_get_storage_info_in_t */
 static HG_INLINE hg_return_t
 hg_proc_get_storage_info_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     get_storage_info_in_t *struct_data = (get_storage_info_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->req_region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_pdc_int_send_t */
 static HG_INLINE hg_return_t
 hg_proc_pdc_int_send_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t     ret;
     pdc_int_send_t *struct_data = (pdc_int_send_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->origin);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_pdc_int_ret_t */
 static HG_INLINE hg_return_t
 hg_proc_pdc_int_ret_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t    ret;
     pdc_int_ret_t *struct_data = (pdc_int_ret_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_pdc_aggregated_io_to_server_t */
 static HG_INLINE hg_return_t
 hg_proc_pdc_aggregated_io_to_server_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                    ret;
     pdc_aggregated_io_to_server_t *struct_data = (pdc_aggregated_io_to_server_t *)data;
 
     ret = hg_proc_hg_string_t(proc, &struct_data->buf);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_pdc_metadata_transfer_t(proc, &struct_data->meta);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_cont_add_del_objs_rpc_in_t*/
 static HG_INLINE hg_return_t
 hg_proc_cont_add_del_objs_rpc_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                 ret         = HG_SUCCESS;
     cont_add_del_objs_rpc_in_t *struct_data = (cont_add_del_objs_rpc_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->op);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->cnt);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->origin);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->cont_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_bulk_t(proc, &struct_data->bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_bulk_rpc_out_t */
 static HG_INLINE hg_return_t
 hg_proc_cont_add_del_objs_rpc_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t     ret         = HG_SUCCESS;
     bulk_rpc_out_t *struct_data = (bulk_rpc_out_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_cont_add_tags_rpc_in_t */
 static HG_INLINE hg_return_t
 hg_proc_cont_add_tags_rpc_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t             ret         = HG_SUCCESS;
     cont_add_tags_rpc_in_t *struct_data = (cont_add_tags_rpc_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->cont_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->tags);
-
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_query_read_obj_name_in_t */
 static HG_INLINE hg_return_t
 hg_proc_query_read_obj_name_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t               ret         = HG_SUCCESS;
     query_read_obj_name_in_t *struct_data = (query_read_obj_name_in_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->client_seq_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->cnt);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->total_size);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->origin);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_bulk_t(proc, &struct_data->bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_query_read_obj_name_out_t */
 static HG_INLINE hg_return_t
 hg_proc_query_read_obj_name_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t     ret         = HG_SUCCESS;
     bulk_rpc_out_t *struct_data = (bulk_rpc_out_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_container_query_in_t */
 static HG_INLINE hg_return_t
 hg_proc_container_query_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t           ret;
     container_query_in_t *struct_data = (container_query_in_t *)data;
 
     ret = hg_proc_hg_string_t(proc, &struct_data->cont_name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->hash_value);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_container_query_out_t */
 static HG_INLINE hg_return_t
 hg_proc_container_query_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret         = HG_SUCCESS;
     container_query_out_t *struct_data = (container_query_out_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->cont_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_storage_meta_name_query_in_t */
 static HG_INLINE hg_return_t
 hg_proc_storage_meta_name_query_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                   ret;
     storage_meta_name_query_in_t *struct_data = (storage_meta_name_query_in_t *)data;
 
     ret = hg_proc_hg_string_t(proc, &struct_data->obj_name);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->task_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->origin_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_pdc_query_xfer_t */
@@ -3652,310 +3652,284 @@ hg_return_t hg_proc_pdc_query_xfer_t(hg_proc_t proc, void *data);
 static HG_INLINE hg_return_t
 hg_proc_get_sel_data_rpc_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t            ret;
     get_sel_data_rpc_in_t *struct_data = (get_sel_data_rpc_in_t *)data;
 
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->origin);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->query_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_send_nhits_t */
 static HG_INLINE hg_return_t
 hg_proc_send_nhits_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t   ret;
     send_nhits_t *struct_data = (send_nhits_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->query_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-
     ret = hg_proc_uint64_t(proc, &struct_data->nhits);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /* Define hg_proc_query_storage_region_transfer_t */
 static HG_INLINE hg_return_t
 hg_proc_query_storage_region_transfer_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                      ret;
     query_storage_region_transfer_t *struct_data = (query_storage_region_transfer_t *)data;
 
     ret = hg_proc_int32_t(proc, &struct_data->origin);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->total_region);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->op);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->is_done);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->data_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->query_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->manager);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_region_info_transfer_t(proc, &struct_data->region_transfer);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->storage_location);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->offset);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->size);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->has_hist);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     if (struct_data->has_hist == 1) {
         ret = hg_proc_pdc_histogram_t(proc, &struct_data->hist);
         if (ret != HG_SUCCESS) {
-
-            return ret;
+            FUNC_LEAVE(ret);
         }
     }
 
-    return ret;
+    FUNC_LEAVE(ret);
 }
 
 static HG_INLINE hg_return_t
 hg_proc_dart_get_server_info_in_t(hg_proc_t proc, void *data)
 {
-    hg_return_t ret;
+    FUNC_ENTER(NULL);
 
+    hg_return_t                ret;
     dart_get_server_info_in_t *struct_data = (dart_get_server_info_in_t *)data;
 
     ret = hg_proc_uint32_t(proc, &struct_data->serverId);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 static HG_INLINE hg_return_t
 hg_proc_dart_get_server_info_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                 ret;
     dart_get_server_info_out_t *struct_data = (dart_get_server_info_out_t *)data;
 
     ret = hg_proc_int64_t(proc, &struct_data->indexed_word_count);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
 
     ret = hg_proc_int64_t(proc, &struct_data->request_count);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 static HG_INLINE hg_return_t
 hg_proc_dart_perform_one_server_in_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                   ret;
     dart_perform_one_server_in_t *struct_data = (dart_perform_one_server_in_t *)data;
     ret                                       = hg_proc_int8_t(proc, &struct_data->op_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->hash_algo);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_string_t(proc, &struct_data->attr_key);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->attr_vsize);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint8_t(proc, &struct_data->attr_vtype);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->vnode_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->obj_ref_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_primary_ref);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_secondary_ref);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint64_t(proc, &struct_data->obj_server_ref);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->inserting_suffix);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->timestamp);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_uint32_t(proc, &struct_data->src_client_id);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     if (struct_data->attr_vsize) {
         switch (hg_proc_get_op(proc)) {
             case HG_DECODE:
-                struct_data->attr_val = malloc(struct_data->attr_vsize);
+                struct_data->attr_val = PDC_malloc(struct_data->attr_vsize);
                 /* HG_FALLTHROUGH(); */
                 /* FALLTHRU */
             case HG_ENCODE:
                 ret = hg_proc_raw(proc, struct_data->attr_val, struct_data->attr_vsize);
                 break;
             case HG_FREE:
-                free(struct_data->attr_val);
+                struct_data->attr_val = (void *)PDC_free(struct_data->attr_val);
+                break;
             default:
                 break;
         }
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 static HG_INLINE hg_return_t
 hg_proc_dart_perform_one_server_out_t(hg_proc_t proc, void *data)
 {
+    FUNC_ENTER(NULL);
+
     hg_return_t                    ret;
     dart_perform_one_server_out_t *struct_data = (dart_perform_one_server_out_t *)data;
     ret                                        = hg_proc_int8_t(proc, &struct_data->op_type);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int32_t(proc, &struct_data->ret);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_hg_bulk_t(proc, &struct_data->bulk_handle);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->indexed_word_count);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->request_count);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int8_t(proc, &struct_data->has_bulk);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->n_items);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->timestamp);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->server_time_elapsed);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
     ret = hg_proc_int64_t(proc, &struct_data->server_memory_consumption);
     if (ret != HG_SUCCESS) {
-
-        return ret;
+        FUNC_LEAVE(ret);
     }
-    return ret;
+
+    FUNC_LEAVE(ret);
 }
 
 /***************************/
